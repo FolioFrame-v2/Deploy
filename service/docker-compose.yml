@@ -1,0 +1,67 @@
+services:
+  nginx:
+    image: nginx:alpine
+    container_name: folioframe-nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      # - "443:443"  # 도메인 + SSL 발급 후 활성화
+    volumes:
+      - ./nginx/conf.d:/etc/nginx/conf.d
+      - ./nginx/ssl:/etc/nginx/ssl
+      - ./nginx/log:/var/log/nginx
+    depends_on:
+      api:
+        condition: service_healthy
+    networks:
+      - folioframe-network
+
+  api:
+    image: ${DOCKER_USERNAME}/folioframe-be:${DOCKER_IMAGE_TAG:-latest}
+    container_name: folioframe-api
+    restart: unless-stopped
+    expose:
+      - "${API_PORT}"
+    env_file:
+      - .env
+    environment:
+      - TZ=Asia/Seoul
+      - SPRING_PROFILES_ACTIVE=prod
+      - JAVA_OPTS=-Xmx512m -Xms256m -XX:+UseContainerSupport -XX:MaxRAMPercentage=75.0
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:${API_PORT}/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 90s
+    networks:
+      - folioframe-network
+    volumes:
+      - ./logs/api:/app/logs
+
+  # ai:
+  #   image: ${DOCKER_USERNAME}/folioframe-ai:${DOCKER_IMAGE_TAG:-latest}
+  #   container_name: folioframe-ai
+  #   restart: unless-stopped
+  #   expose:
+  #     - "${AI_PORT}"
+  #   env_file:
+  #     - .env
+  #   environment:
+  #     - PYTHONUNBUFFERED=1
+  #     - TZ=Asia/Seoul
+  #   healthcheck:
+  #     test: ["CMD", "curl", "-f", "http://localhost:${AI_PORT}/health"]
+  #     interval: 30s
+  #     timeout: 10s
+  #     retries: 3
+  #     start_period: 60s
+  #   networks:
+  #     - folioframe-network
+  #   volumes:
+  #     - ./logs/ai:/app/logs
+
+networks:
+  folioframe-network:
+    external: true
+    name: folioframe-network

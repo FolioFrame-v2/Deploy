@@ -1,0 +1,25 @@
+.idea
+
+# 환경 변수
+.env
+.env.*
+!**/.env.example
+
+# 로그
+*.log
+**/logs/
+
+# 백업
+*.backup
+*.bak
+
+# OS
+.DS_Store
+Thumbs.db
+
+# 임시
+*.tmp
+*.temp
+
+# SSL 인증서
+**/ssl/
