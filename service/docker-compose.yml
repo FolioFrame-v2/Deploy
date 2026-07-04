@@ -39,27 +39,27 @@ services:
     volumes:
       - ./logs/api:/app/logs
 
-  # ai:
-  #   image: ${DOCKER_USERNAME}/folioframe-ai:${DOCKER_IMAGE_TAG:-latest}
-  #   container_name: folioframe-ai
-  #   restart: unless-stopped
-  #   expose:
-  #     - "${AI_PORT}"
-  #   env_file:
-  #     - .env
-  #   environment:
-  #     - PYTHONUNBUFFERED=1
-  #     - TZ=Asia/Seoul
-  #   healthcheck:
-  #     test: ["CMD", "curl", "-f", "http://localhost:${AI_PORT}/health"]
-  #     interval: 30s
-  #     timeout: 10s
-  #     retries: 3
-  #     start_period: 60s
-  #   networks:
-  #     - folioframe-network
-  #   volumes:
-  #     - ./logs/ai:/app/logs
+  ai:
+    image: ${DOCKER_USERNAME}/folioframe-ai:${DOCKER_IMAGE_TAG:-latest}
+    container_name: folioframe-ai
+    restart: unless-stopped
+    expose:
+      - "${AI_PORT}"
+    env_file:
+      - .env
+    environment:
+      - PYTHONUNBUFFERED=1
+      - TZ=Asia/Seoul
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:${AI_PORT}/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    networks:
+      - folioframe-network
+    volumes:
+      - ./logs/ai:/app/logs
 
 networks:
   folioframe-network:
